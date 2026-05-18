@@ -1,0 +1,157 @@
+{
+  "TimingPoints": [
+    {
+      "StartTiming": 0,
+      "BPM": 200.0
+    },
+    {
+      "StartTiming": 178800,
+      "BPM": 220.0
+    }
+  ],
+  "HitObjects": [
+    {
+      "ID": 1,
+      "Type": 2,
+      "Timing": 1200,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 3300
+    },
+    {
+      "ID": 2,
+      "Type": 2,
+      "Timing": 2100,
+      "GridX": 2,
+      "GridY": 3,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 2400
+    },
+    {
+      "ID": 3,
+      "Type": 2,
+      "Timing": 2400,
+      "GridX": 3,
+      "GridY": 3,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 3000
+    },
+    {
+      "ID": 4,
+      "Type": 2,
+      "Timing": 3000,
+      "GridX": 2,
+      "GridY": 3,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 3450
+    },
+    {
+      "ID": 5,
+      "Type": 1,
+      "Timing": 3450,
+      "GridX": 2,
+      "GridY": 9,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 0,
+      "EndTiming": -1
+    },
+    {
+      "ID": 6,
+      "Type": 2,
+      "Timing": 3600,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 5700
+    },
+    {
+      "ID": 7,
+      "Type": 2,
+      "Timing": 3600,
+      "GridX": 2,
+      "GridY": 8,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 4500
+    },
+    {
+      "ID": 8,
+      "Type": 2,
+      "Timing": 6000,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 8100
+    },
+    {
+      "ID": 9,
+      "Type": 2,
+      "Timing": 8400,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 10500
+    },
+    {
+      "ID": 10,
+      "Type": 2,
+      "Timing": 10800,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 12900
+    },
+    {
+      "ID": 11,
+      "Type": 2,
+      "Timing": 13200,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 15300
+    },
+    {
+      "ID": 12,
+      "Type": 2,
+      "Timing": 15600,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 17700
+    },
+    {
+      "ID": 13,
+      "Type": 2,
+      "Timing": 18000,
+      "GridX": 5,
+      "GridY": 1,
+      "HitSound": 0,
+      "IsBreak": false,
+      "JudgePointGap": 300,
+      "EndTiming": 20400
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+Logs/
+UserSettings/
+*.csproj
+*.unityproj
+*.sln
+.idea/
+UIElementsSchema/
+Assets/Resources/Videos/

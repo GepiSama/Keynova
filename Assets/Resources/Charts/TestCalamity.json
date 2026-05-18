@@ -1,0 +1,200 @@
+{
+  "TimingPoints": [
+    {
+      "StartTiming": 0,
+      "BPM": 145.5
+    }
+  ],
+  "HitObjects": [
+    {
+      "ID": 1,
+      "Type": 2,
+      "Timing": 0,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 75
+    },
+    {
+      "ID": 2,
+      "Type": 3,
+      "Timing": 0,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 75
+    },
+    {
+      "ID": 3,
+      "Type": 3,
+      "Timing": 75,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 150
+    },
+    {
+      "ID": 4,
+      "Type": 3,
+      "Timing": 150,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 225
+    },
+    {
+      "ID": 5,
+      "Type": 3,
+      "Timing": 225,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 300
+    },
+    {
+      "ID": 6,
+      "Type": 3,
+      "Timing": 300,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 375
+    },
+    {
+      "ID": 7,
+      "Type": 3,
+      "Timing": 375,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 450
+    },
+    {
+      "ID": 8,
+      "Type": 3,
+      "Timing": 450,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 525
+    },
+    {
+      "ID": 9,
+      "Type": 3,
+      "Timing": 525,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 600
+    },
+    {
+      "ID": 10,
+      "Type": 3,
+      "Timing": 600,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 675
+    },
+    {
+      "ID": 11,
+      "Type": 3,
+      "Timing": 675,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 750
+    },
+    {
+      "ID": 12,
+      "Type": 3,
+      "Timing": 750,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 825
+    },
+    {
+      "ID": 13,
+      "Type": 3,
+      "Timing": 825,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 900
+    },
+    {
+      "ID": 14,
+      "Type": 3,
+      "Timing": 900,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 975
+    },
+    {
+      "ID": 15,
+      "Type": 3,
+      "Timing": 975,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 1050
+    },
+    {
+      "ID": 16,
+      "Type": 1,
+      "Timing": 1125,
+      "GridX": 1,
+      "GridY": 5,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": -1
+    },
+    {
+      "ID": 17,
+      "Type": 2,
+      "Timing": 2100,
+      "GridX": 3,
+      "GridY": 3,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 2175
+    },
+    {
+      "ID": 18,
+      "Type": 3,
+      "Timing": 2100,
+      "GridX": 3,
+      "GridY": 3,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 2175
+    },
+    {
+      "ID": 19,
+      "Type": 3,
+      "Timing": 2175,
+      "GridX": 3,
+      "GridY": 3,
+      "HitSound": 0,
+      "IsBreak": false,
+      "EndTiming": 2250
+    }
+  ]
+}

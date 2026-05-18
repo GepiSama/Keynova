@@ -1,0 +1,29 @@
+﻿{
+  "TimingPoints": [
+    {
+      "StartTiming": 0,
+      "BPM": 145.5
+    }
+  ],
+  "HitObjects": [
+    {
+      "ID": 1,
+      "Type": 1,
+      "Timing": 1200,
+      "GridX": 2,
+      "GridY": 3,
+      "HitSound": 0,
+      "IsBreak": false
+    },
+    {
+      "ID": 2,
+      "Type": 2,
+      "Timing": 2400,
+      "EndTiming": 3500,
+      "GridX": 1,
+      "GridY": 1,
+      "HitSound": 1,
+      "IsBreak": true
+    }
+  ]
+}

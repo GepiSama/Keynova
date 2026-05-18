@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c9790139fe1476f9bb489c00873cd55, type: 3}
+  m_Name: DefaultKeyMapping
+  m_EditorClassIdentifier: Assembly-CSharp::Keynova.Config.KeyMappingConfig
+  GridToKeyMapping:
+  - Keys: []
+  - Keys:
+    - 
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 0
+    - minus
+    - equals
+  - Keys:
+    - 
+    - q
+    - w
+    - e
+    - r
+    - t
+    - y
+    - u
+    - i
+    - o
+    - p
+    - leftBracket
+  - Keys:
+    - 
+    - a
+    - s
+    - d
+    - f
+    - g
+    - h
+    - j
+    - k
+    - l
+    - semicolon
+  - Keys:
+    - 
+    - z
+    - x
+    - c
+    - v
+    - b
+    - n
+    - m
+    - comma
+    - period
+  - Keys:
+    - 
+    - space

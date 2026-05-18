@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 5808d263c9ee4fa8bb4e5ed4406c5951
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - vfxPerfectPlusPrefab: {instanceID: 0}
+  - vfxPerfectPrefab: {instanceID: 0}
+  - vfxGoodPrefab: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

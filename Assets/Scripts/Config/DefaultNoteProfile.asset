@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a65a8cd41fad4173907a51c17727ac35, type: 3}
+  m_Name: DefaultNoteProfile
+  m_EditorClassIdentifier: Assembly-CSharp::Keynova.Config.NoteProfileConfig
+  Profiles:
+  - NoteType: 1
+    ScoreWeight: 1
+    PerfectP:
+      Enabled: 1
+      Front: 30
+      Back: 30
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 1
+    Perfect:
+      Enabled: 1
+      Front: 50
+      Back: 50
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 0.5
+    Good:
+      Enabled: 1
+      Front: 100
+      Back: 100
+      BasicScoreMultiplier: 0.5
+      BonusScoreMultiplier: 0.3
+  - NoteType: 2
+    ScoreWeight: 1
+    PerfectP:
+      Enabled: 1
+      Front: 30
+      Back: 30
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 1
+    Perfect:
+      Enabled: 1
+      Front: 50
+      Back: 50
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 0.5
+    Good:
+      Enabled: 1
+      Front: 100
+      Back: 100
+      BasicScoreMultiplier: 0.5
+      BonusScoreMultiplier: 0.3
+  - NoteType: 3
+    ScoreWeight: 1
+    PerfectP:
+      Enabled: 1
+      Front: 50
+      Back: 100
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 1
+    Perfect:
+      Enabled: 0
+      Front: 0
+      Back: 0
+      BasicScoreMultiplier: 0
+      BonusScoreMultiplier: 0
+    Good:
+      Enabled: 0
+      Front: 0
+      Back: 0
+      BasicScoreMultiplier: 0
+      BonusScoreMultiplier: 0
+  - NoteType: 4
+    ScoreWeight: 1
+    PerfectP:
+      Enabled: 1
+      Front: 50
+      Back: 50
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 1
+    Perfect:
+      Enabled: 1
+      Front: 80
+      Back: 80
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 0.5
+    Good:
+      Enabled: 1
+      Front: 150
+      Back: 150
+      BasicScoreMultiplier: 0.5
+      BonusScoreMultiplier: 0.3
+  - NoteType: 5
+    ScoreWeight: 1
+    PerfectP:
+      Enabled: 1
+      Front: 50
+      Back: 50
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 1
+    Perfect:
+      Enabled: 1
+      Front: 80
+      Back: 80
+      BasicScoreMultiplier: 1
+      BonusScoreMultiplier: 0.5
+    Good:
+      Enabled: 1
+      Front: 150
+      Back: 150
+      BasicScoreMultiplier: 0.5
+      BonusScoreMultiplier: 0.3

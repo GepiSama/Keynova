@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5f55093866f4c8ea196c91e10dec059, type: 3}
+  m_Name: DefaultGameTheme
+  m_EditorClassIdentifier: Assembly-CSharp::Keynova.Config.GameThemeConfig
+  baseFallSpeed: 0.08
+  judgeLineZ: 0
+  baseKeyWidth: 1
+  keyLWRatio: 1
+  keyGap: 0.05
+  keyThickness: 0.2
+  musicStartDelay: 3
+  noteSpawnDelay: 0.5
