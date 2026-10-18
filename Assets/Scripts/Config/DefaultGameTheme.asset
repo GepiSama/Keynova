@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5f55093866f4c8ea196c91e10dec059, type: 3}
   m_Name: DefaultGameTheme
   m_EditorClassIdentifier: Assembly-CSharp::Keynova.Config.GameThemeConfig
-  baseFallSpeed: 0.08
+  baseFallSpeed: 0.11
   judgeLineZ: 0
   baseKeyWidth: 1
   keyLWRatio: 1
