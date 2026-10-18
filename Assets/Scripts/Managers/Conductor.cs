@@ -3,6 +3,7 @@ using UnityEngine.Networking; // 引入网络/本地请求命名空间
 using System.IO;              // 引入文件操作命名空间
 using System.Collections;     // 引入协程命名空间
 using Keynova.Config;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Keynova.Managers
 {
@@ -17,10 +18,18 @@ namespace Keynova.Managers
         public AudioSource musicSource;
 
         // 记录音乐开始播放那一瞬间的声卡 DSP 时间
-        private float dspSongStartTime; 
+        private double dspSongStartTime;
+
+        // 与 DSP 起点对应的 QPC tick，用于把 1024 样本的 DSP 台阶插值成连续毫秒
+        private long qpcSongStartTimestamp;
+        private double clockCorrectionMs;
+        private bool songClockRunning;
 
         // 【核心暴漏变量】：当前音乐播放到了多少毫秒
         public float SongPositionInMilliseconds { get; private set; }
+
+        // 高精度版本：由 QPC 插值，并用 DSP 时钟缓慢校正
+        public double SongPositionInMillisecondsPrecise { get; private set; }
 
         private void Awake()
         {
@@ -93,20 +102,63 @@ namespace Keynova.Managers
             // 双重保护，没声音就不强行启动时间轴了
             if (musicSource == null || musicSource.clip == null) return;
 
-            // 锚定声卡时钟并播放
-            dspSongStartTime = (float)AudioSettings.dspTime;
-            musicSource.Play();
-            
-            Debug.Log("[Conductor] 极简引擎启动，DSP 时钟已锚定。");
+            // 给音频系统留出调度余量，避免 Play() 在下一个 buffer 才真正开始。
+            const double scheduleLeadSeconds = 0.1;
+
+            double dspNow = AudioSettings.dspTime;
+            double scheduledStartDsp = dspNow + scheduleLeadSeconds;
+
+            // 把音频起点精确锚定到 DSP 时间轴；实际输出延迟由 audioOffset 校准。
+            musicSource.PlayScheduled(scheduledStartDsp);
+
+            dspSongStartTime = scheduledStartDsp;
+            qpcSongStartTimestamp =
+                Stopwatch.GetTimestamp() +
+                (long)(scheduleLeadSeconds * Stopwatch.Frequency);
+
+            clockCorrectionMs = 0;
+            SongPositionInMillisecondsPrecise = 0;
+            SongPositionInMilliseconds = 0;
+            songClockRunning = true;
+
+            Debug.Log(
+                $"[Conductor] 高精度时钟启动：DSP 调度点 {scheduledStartDsp:F6}s，" +
+                $"QPC lead {scheduleLeadSeconds * 1000.0:F1}ms");
         }
 
         private void Update()
         {
-            if (musicSource.isPlaying)
+            if (!songClockRunning || musicSource == null) return;
+
+            double qpcElapsedMs =
+                (Stopwatch.GetTimestamp() - qpcSongStartTimestamp) * 1000.0 /
+                Stopwatch.Frequency;
+
+            if (qpcElapsedMs < 0) qpcElapsedMs = 0;
+
+            double dspElapsedMs =
+                (AudioSettings.dspTime - dspSongStartTime) * 1000.0;
+
+            if (dspElapsedMs < 0) dspElapsedMs = 0;
+
+            // DSP 时间是 1024 样本一档；用 QPC 插值，并让 DSP 做慢校正，
+            // 这样既没有 21ms 台阶，也不会和声卡时钟长期漂移。
+            if (musicSource.isPlaying || dspElapsedMs > 0)
             {
-                // 纯粹的 DSP 时间差计算，没有多余的补偿逻辑
-                SongPositionInMilliseconds = (float)((AudioSettings.dspTime - dspSongStartTime) * 1000.0);
+                double error =
+                    dspElapsedMs - (qpcElapsedMs + clockCorrectionMs);
+
+                clockCorrectionMs += error * 0.02;
             }
+
+            double preciseMs = qpcElapsedMs + clockCorrectionMs;
+            if (preciseMs < 0) preciseMs = 0;
+
+            SongPositionInMillisecondsPrecise = preciseMs;
+            SongPositionInMilliseconds = (float)preciseMs;
+
+            if (!musicSource.isPlaying && qpcElapsedMs > 250.0)
+                songClockRunning = false;
         }
     }
 }

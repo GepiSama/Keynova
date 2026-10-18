@@ -3,6 +3,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Keynova.Config;
 using Keynova.Gameplay;
+using System;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace Keynova.Managers
 {
@@ -11,8 +15,10 @@ namespace Keynova.Managers
     /// </summary>
     public struct HitEvent
     {
-        public double osClickTime; // 硬件底层的极低延迟时间戳
-        public string keyName;     // 按键名称 (如 "d", "semicolon", "space")
+        // Input System 事件时间（realtimeSinceStartup 时间轴，秒）。
+        // 注意：Windows 键盘事件可能被输入批次量化，不是硬件扫描时间。
+        public double osClickTime;
+        public string keyName;
     }
 
     /// <summary>
@@ -32,6 +38,9 @@ namespace Keynova.Managers
         // 动态生成的“全键盘监听器”
         private InputAction anyKeyAction;
 
+        // Windows Raw Input 的按下状态，用于过滤按住不放产生的重复按键事件
+        private readonly HashSet<long> windowsPressedKeys = new HashSet<long>();
+
         private void Awake()
         {
             if (Instance == null) Instance = this;
@@ -49,33 +58,164 @@ namespace Keynova.Managers
             anyKeyAction.performed += OnKeyPressed;
         }
 
-        private void OnEnable() => anyKeyAction?.Enable();
-        private void OnDisable() => anyKeyAction?.Disable();
+        private void OnEnable()
+        {
+            anyKeyAction?.Enable();
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            WindowsKeyTimestamp.Start();
+            Debug.Log(
+                $"[InputManager] Windows key timestamp running: {WindowsKeyTimestamp.IsRunning}");
+#endif
+        }
+
+        private void OnDisable()
+        {
+            anyKeyAction?.Disable();
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            WindowsKeyTimestamp.Stop();
+#endif
+        }
+
+        private void OnApplicationQuit()
+        {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            WindowsKeyTimestamp.Stop();
+#endif
+        }
 
         /// <summary>
         /// 硬件级回调：在玩家按下的瞬间被底层的 C++ 唤醒
         /// </summary>
         private void OnKeyPressed(InputAction.CallbackContext context)
         {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            // Windows 下命中路径由 Raw Input 负责，避免同一次按键被判定两次。
+            if (WindowsKeyTimestamp.IsRunning) return;
+#endif
+
             // 如果是松开键盘的事件，直接过滤掉 (我们目前只处理按下)
             if (!context.ReadValueAsButton()) return;
 
             // 把这根手指的动作塞进排队通道
             hitQueue.Enqueue(new HitEvent
             {
-                osClickTime = context.time,         // 获取操作系统底层的纳秒级时间
-                keyName = context.control.name      // 获取按键真名
+                osClickTime = context.time,
+                keyName = context.control.name
             });
         }
 
         private void Update()
         {
-            // 防御：确保音乐时间轴、场景赛道都已经准备就绪
-            if (hitQueue.Count == 0 || Conductor.Instance == null) return;
+            if (Conductor.Instance == null) return;
             if (PlayfieldManager.Instance == null || PlayfieldManager.Instance.TrackGrid == null) return;
 
-            // 清空这一帧积累的所有物理按键
-            ProcessAndDispatchHits();
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            ProcessWindowsHits();
+#endif
+
+            // 非 Windows 平台，或 Raw Input 启动失败时，退回 Input System 事件。
+            if (hitQueue.Count > 0)
+                ProcessAndDispatchHits();
+        }
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        /// <summary>
+        /// 消费 Windows Raw Input 事件。时间戳在处理 WM_INPUT 时由 QPC 生成，
+        /// 因此这里只扣除“事件发生到本帧 Update”的排队时间。
+        /// </summary>
+        private void ProcessWindowsHits()
+        {
+            if (!IsGameFocused())
+            {
+                // Raw Input 是全局的；失焦时丢弃事件，避免在别的窗口打字产生幽灵判定。
+                WindowsKeyTimestamp.Clear();
+                windowsPressedKeys.Clear();
+                return;
+            }
+
+            if (PlayerSettingsManager.Instance == null) return;
+
+            double currentSongTime =
+                Conductor.Instance.SongPositionInMillisecondsPrecise;
+
+            double globalOffset =
+                PlayerSettingsManager.Instance.CurrentSettings.audioOffset;
+
+            long nowTicks = WindowsKeyTimestamp.NowTicks();
+
+            while (WindowsKeyTimestamp.TryDequeue(out WinKeyEvent hitEvent))
+            {
+                if (hitEvent.IsInjected) continue;
+
+                if (!hitEvent.IsDown)
+                {
+                    windowsPressedKeys.Remove(hitEvent.KeyId);
+                    continue;
+                }
+
+                // 按住不放会持续收到 WM_KEYDOWN，只接受第一次按下。
+                if (!windowsPressedKeys.Add(hitEvent.KeyId)) continue;
+
+                string keyName = WindowsKeyTimestamp.GetControlName(
+                    hitEvent.VKey,
+                    hitEvent.ScanCode,
+                    hitEvent.IsExtended);
+
+                if (string.IsNullOrEmpty(keyName)) continue;
+
+                Vector2Int gridPos = keyMappingConfig.GetGridByKey(keyName);
+                if (gridPos.x == -1) continue;
+
+                double delayMs = WindowsKeyTimestamp.TicksToMilliseconds(
+                    nowTicks - hitEvent.Timestamp);
+
+                if (delayMs < 0) delayMs = 0;
+
+                double finalHitTimeExact =
+                    currentSongTime - delayMs + globalOffset;
+
+                int finalHitTimeMs = (int)Math.Round(
+                    finalHitTimeExact,
+                    MidpointRounding.AwayFromZero);
+
+                TrackSlot targetTrack =
+                    PlayfieldManager.Instance.TrackGrid[gridPos.x][gridPos.y];
+
+                targetTrack.lastHitTime = finalHitTimeMs;
+
+                double eventQpcMs =
+                    WindowsKeyTimestamp.TicksToMilliseconds(
+                        hitEvent.Timestamp);
+
+                Debug.Log(
+                    $"<color=#00FF00>[InputMonitor] ✔️有效点击！</color> " +
+                    $"按键: <b>[{keyName.ToUpperInvariant()}]</b> -> " +
+                    $"赛道: <b>(行{gridPos.x}, 列{gridPos.y})</b> -> " +
+                    $"QPC事件: <b>{eventQpcMs:F3} ms</b> | " +
+                    $"WinMsg: <b>{hitEvent.Win32MessageTimeMs} ms</b> | " +
+                    $"排队: <b>{delayMs:F3} ms</b> | " +
+                    $"歌时间: <b>{currentSongTime:F3} ms</b> | " +
+                    $"精确命中: <b>{finalHitTimeExact:F3} ms</b> -> " +
+                    $"注入 lastHitTime: <b>{finalHitTimeMs} ms</b> " +
+                    $"[frame {Time.frameCount}]");
+            }
+        }
+#endif
+
+        private static bool IsGameFocused()
+        {
+#if UNITY_EDITOR
+            // Application.isFocused 在编辑器里只代表 Editor 窗口有焦点；
+            // 进一步要求 Game 视图是当前焦点窗口，避免在 Inspector 打字触发判定。
+            EditorWindow focused = EditorWindow.focusedWindow;
+            return Application.isFocused &&
+                   focused != null &&
+                   focused.GetType().Name == "GameView";
+#else
+            return Application.isFocused;
+#endif
         }
 
         /// <summary>
@@ -83,45 +223,44 @@ namespace Keynova.Managers
         /// </summary>
         private void ProcessAndDispatchHits()
         {
-            // 获取当前 Unity 系统的总时间
+            if (PlayerSettingsManager.Instance == null) return;
+
             double currentOsTime = Time.realtimeSinceStartupAsDouble;
-            
-            // 获取当前音乐播放到的时间
-            float currentSongTime = Conductor.Instance.SongPositionInMilliseconds;
-            
-            // 获取玩家在设置里自己调的偏移量
-            float globalOffset = PlayerSettingsManager.Instance.CurrentSettings.audioOffset;
+            double currentSongTime =
+                Conductor.Instance.SongPositionInMillisecondsPrecise;
+            double globalOffset =
+                PlayerSettingsManager.Instance.CurrentSettings.audioOffset;
 
             while (hitQueue.Count > 0)
             {
                 HitEvent hitEvent = hitQueue.Dequeue();
 
-                // 1. 🌟 时空穿梭算法 (完美还原了你文档里的设计)
-                // 计算这个按键事件从被物理按下，到此刻在 Update 里被抽出来，在排队通道里“躺”了多久(毫秒)
                 double delayTimeMs = (currentOsTime - hitEvent.osClickTime) * 1000.0;
-                
-                // 倒推该手指按下时的精确音乐时间！
-                int finalHitTimeMs = (int)(currentSongTime - delayTimeMs + globalOffset);
+                if (delayTimeMs < 0) delayTimeMs = 0;
+
+                double finalHitTimeExact =
+                    currentSongTime - delayTimeMs + globalOffset;
+
+                int finalHitTimeMs = (int)Math.Round(
+                    finalHitTimeExact,
+                    MidpointRounding.AwayFromZero);
 
                 // 2. 查字典：翻译按键！
                 Vector2Int gridPos = keyMappingConfig.GetGridByKey(hitEvent.keyName);
 
-                // 3. 开关通电！如果是有效坐标 (玩家没瞎按非游戏键)
-                // 3. 开关通电！如果是有效坐标 (玩家没瞎按非游戏键)
                 if (gridPos.x != -1)
                 {
                     TrackSlot targetTrack = PlayfieldManager.Instance.TrackGrid[gridPos.x][gridPos.y];
-                    
-                    // 🌟 唤醒裁判！给这个赛道注入灵魂时间戳！
                     targetTrack.lastHitTime = finalHitTimeMs;
 
-                    // ==========================================
-                    // 🌟 新增：极度硬核的终端输入监控报告！
-                    // ==========================================
                     Debug.Log($"<color=#00FF00>[InputMonitor] ✔️有效点击！</color> " +
-                              $"按键: <b>[{hitEvent.keyName.ToUpper()}]</b> -> " +
+                              $"按键: <b>[{hitEvent.keyName.ToUpperInvariant()}]</b> -> " +
                               $"赛道: <b>(行{gridPos.x}, 列{gridPos.y})</b> -> " +
-                              $"注入 lastHitTime: <b>{finalHitTimeMs} ms</b>");
+                              $"歌时间: <b>{currentSongTime:F3} ms</b> | " +
+                              $"排队: <b>{delayTimeMs:F3} ms</b> | " +
+                              $"精确命中: <b>{finalHitTimeExact:F3} ms</b> -> " +
+                              $"注入 lastHitTime: <b>{finalHitTimeMs} ms</b> " +
+                              $"[frame {Time.frameCount}]");
                 }
                 else
                 {
