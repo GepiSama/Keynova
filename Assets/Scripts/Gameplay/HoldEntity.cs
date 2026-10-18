@@ -48,6 +48,8 @@ namespace Keynova.Gameplay
 
         protected override void UpdateNoteView()
         {
+            if (Conductor.Instance == null) return;
+
             float currentTime = Conductor.Instance.SongPositionInMilliseconds;
             
             if(isHolding)
@@ -73,9 +75,13 @@ namespace Keynova.Gameplay
 
         protected override void TimeOutMiss()
         {
+            if (Conductor.Instance == null) return;
+
             float currentTime = Conductor.Instance.SongPositionInMilliseconds;
             if(isHolding) {
-                if(currentTime > Data.EndTiming) Recycle();
+                // 给 JudgementManager 留出处理最后一个判定点的时间，
+                // 不要刚过 EndTiming 就抢在判定循环之前销毁对象。
+                if(currentTime > Data.EndTiming + 1000f) Recycle();
             } else {
                 if(currentTime > Data.EndTiming + 10000) Recycle();
             }

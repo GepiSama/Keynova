@@ -25,22 +25,27 @@ namespace Keynova.Managers
         
         private void Awake()
         {
-            if (Instance == null)
+            if (Instance != null && Instance != this)
             {
-                Instance = this;
-                LoadSettings();
-                
-                // 【核心修复】：增加安全判空！
-                if (NoteProfileConfig != null) 
-                {
-                    NoteProfileConfig.InitializeCache();
-                }
-                else
-                {
-                    Debug.LogError("[SettingsManager] 警告：没有挂载判定配置文件！");
-                }
+                Destroy(gameObject);
+                return;
             }
-            else Destroy(gameObject);
+
+            // 重复 Awake 且已经初始化过时直接返回，避免重复读盘。
+            if (Instance == this && CurrentSettings != null)
+                return;
+
+            Instance = this;
+            LoadSettings();
+
+            if (NoteProfileConfig != null)
+            {
+                NoteProfileConfig.InitializeCache();
+            }
+            else
+            {
+                Debug.LogError("[SettingsManager] 警告：没有挂载判定配置文件！");
+            }
         }
 
         private void LoadSettings()

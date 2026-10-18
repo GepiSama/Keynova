@@ -40,11 +40,23 @@ namespace Keynova.Managers
 
         // Windows Raw Input 的按下状态，用于过滤按住不放产生的重复按键事件
         private readonly HashSet<long> windowsPressedKeys = new HashSet<long>();
+        // Raw Input 当前按住的按键名，供 Hold body 的持续按压判定使用
+        private readonly HashSet<string> windowsHeldNames =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private void Awake()
         {
-            if (Instance == null) Instance = this;
-            else Destroy(gameObject);
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            // 重复 Awake 时不要重复创建 InputAction / 重复订阅回调。
+            if (Instance == this && anyKeyAction != null)
+                return;
+
+            Instance = this;
 
             // 1. 初始化按键词典（将二维列表变成 O(1) 的极速哈希表）
             if (keyMappingConfig != null)
@@ -76,6 +88,8 @@ namespace Keynova.Managers
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             WindowsKeyTimestamp.Stop();
 #endif
+            windowsPressedKeys.Clear();
+            windowsHeldNames.Clear();
         }
 
         private void OnApplicationQuit()
@@ -83,6 +97,8 @@ namespace Keynova.Managers
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             WindowsKeyTimestamp.Stop();
 #endif
+            windowsPressedKeys.Clear();
+            windowsHeldNames.Clear();
         }
 
         /// <summary>
@@ -132,6 +148,7 @@ namespace Keynova.Managers
                 // Raw Input 是全局的；失焦时丢弃事件，避免在别的窗口打字产生幽灵判定。
                 WindowsKeyTimestamp.Clear();
                 windowsPressedKeys.Clear();
+                windowsHeldNames.Clear();
                 return;
             }
 
@@ -149,21 +166,25 @@ namespace Keynova.Managers
             {
                 if (hitEvent.IsInjected) continue;
 
+                string keyName = WindowsKeyTimestamp.GetControlName(
+                    hitEvent.VKey,
+                    hitEvent.ScanCode,
+                    hitEvent.IsExtended);
+
                 if (!hitEvent.IsDown)
                 {
                     windowsPressedKeys.Remove(hitEvent.KeyId);
+                    if (!string.IsNullOrEmpty(keyName))
+                        windowsHeldNames.Remove(keyName);
                     continue;
                 }
 
                 // 按住不放会持续收到 WM_KEYDOWN，只接受第一次按下。
                 if (!windowsPressedKeys.Add(hitEvent.KeyId)) continue;
 
-                string keyName = WindowsKeyTimestamp.GetControlName(
-                    hitEvent.VKey,
-                    hitEvent.ScanCode,
-                    hitEvent.IsExtended);
-
                 if (string.IsNullOrEmpty(keyName)) continue;
+
+                windowsHeldNames.Add(keyName);
 
                 Vector2Int gridPos = keyMappingConfig.GetGridByKey(keyName);
                 if (gridPos.x == -1) continue;
@@ -280,6 +301,15 @@ namespace Keynova.Managers
             // 1. 直接问配置文件要按键名！
             string keyName = keyMappingConfig.GetKeyNameByGridXY(gridX, gridY);
             // Debug.Log($"KeyName: {keyName}");
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            // Raw Input 与命中时间戳共用同一套事件源，优先使用它。
+            if (!string.IsNullOrEmpty(keyName) &&
+                windowsHeldNames.Contains(keyName))
+            {
+                return true;
+            }
+#endif
 
             // 2. 向 Unity 新版输入系统 (New Input System) 查状态！
             if (!string.IsNullOrEmpty(keyName) && Keyboard.current != null)

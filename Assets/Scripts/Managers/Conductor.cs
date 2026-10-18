@@ -33,8 +33,15 @@ namespace Keynova.Managers
 
         private void Awake()
         {
-            if (Instance == null) Instance = this;
-            else Destroy(gameObject);
+            // 热重载/重复 Awake 时 Instance 可能仍指向当前对象。
+            // 只有“另一个实例”才应该被销毁，绝不能让当前 Conductor 自杀。
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
         }
 
         private void Start()
@@ -156,9 +163,6 @@ namespace Keynova.Managers
 
             SongPositionInMillisecondsPrecise = preciseMs;
             SongPositionInMilliseconds = (float)preciseMs;
-
-            if (!musicSource.isPlaying && qpcElapsedMs > 250.0)
-                songClockRunning = false;
         }
     }
 }

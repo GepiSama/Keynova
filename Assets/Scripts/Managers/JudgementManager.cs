@@ -15,8 +15,13 @@ namespace Keynova.Managers
 
         private void Awake()
         {
-            if (Instance == null) Instance = this;
-            else Destroy(gameObject);
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
         }
 
         private void Update()
@@ -252,6 +257,13 @@ namespace Keynova.Managers
                             for (int i = t.ActivatedHolds.Count - 1; i >= 0; i--)
                             {
                                 HoldEntity hold = t.ActivatedHolds[i];
+
+                                if (hold == null)
+                                {
+                                    t.ActivatedHolds.RemoveAt(i);
+                                    continue;
+                                }
+
                                 bool isFinished = EvaluateHoldTicks(hold, dpsTime, isGroupPhysicallyHeld);
 
                                 if (isFinished) t.ActivatedHolds.RemoveAt(i);
@@ -285,6 +297,13 @@ namespace Keynova.Managers
                 // 3. 游标正好在判定区间内！
                 if (isPhysicallyHeld)
                 {
+                    if (hold.JudgedCount == 1)
+                    {
+                        Debug.Log(
+                            $"<color=#00FFFF>[Hold] {hold.Data.ID} body start " +
+                            $"at {dpsTime}ms (next={hold.nextJudgePoint}ms)</color>");
+                    }
+
                     // 玩家按住了，给分！特效爆！游标往前走！
                     hold.NoteJudge(JudgmentType.PerfectP); 
                     hold.GenerateNextJudgePoint(); 
@@ -295,7 +314,17 @@ namespace Keynova.Managers
                 break;
             }
 
-            return hold.JudgedCount >= hold.totalCount || hold.nextJudgePoint == -1;
+            bool finished =
+                hold.JudgedCount >= hold.totalCount || hold.nextJudgePoint == -1;
+
+            if (finished)
+            {
+                Debug.Log(
+                    $"<color=#00FFFF>[Hold] {hold.Data.ID} finished " +
+                    $"at {dpsTime}ms ({hold.JudgedCount}/{hold.totalCount})</color>");
+            }
+
+            return finished;
         }
 
         public void ExecutePunchGroupSuccess(PunchGroup group)

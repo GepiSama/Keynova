@@ -37,6 +37,8 @@ namespace Keynova.Gameplay
 
         protected virtual void UpdateNoteView()
         {
+            if (Conductor.Instance == null) return;
+
             float currentTime = Conductor.Instance.SongPositionInMilliseconds;
             currentZ = targetZ + (Data.Timing - currentTime) * currentSpeed;
             transform.localPosition = new Vector3(0f, 0f, currentZ);
@@ -44,6 +46,8 @@ namespace Keynova.Gameplay
 
         protected virtual void TimeOutMiss()
         {
+            if (Conductor.Instance == null) return;
+
             float currentTime = Conductor.Instance.SongPositionInMilliseconds;
             if(currentTime >= Data.Timing + 10000) 
             {
